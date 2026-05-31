@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>书法姿势矫正</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>🖌️ 书法姿势矫正</h1>
+            <nav>
+                <button class="nav-btn active" data-page="camera">摄像头</button>
+                <button class="nav-btn" data-page="stats">统计</button>
+                <button class="nav-btn" data-page="portfolio">作品集</button>
+                <button class="nav-btn" data-page="profile">我的</button>
+            </nav>
+        </header>
+
+        <main>
+            <section id="camera-page" class="page active">
+                <div class="timer-bar">
+                    <div class="timer-info">
+                        <span>⏱️ 练习时长</span>
+                        <span id="practice-timer">00:00</span>
+                    </div>
+                    <div class="goal-progress">
+                        <div class="progress-bar">
+                            <div id="goal-progress-fill" class="progress-fill"></div>
+                        </div>
+                        <span id="goal-text">今日目标: 30分钟</span>
+                    </div>
+                </div>
+
+                <div class="video-container">
+                    <video id="video" autoplay playsinline muted></video>
+                    <canvas id="canvas"></canvas>
+                    <div id="loading" class="loading">
+                        <div class="spinner"></div>
+                        <p>正在加载姿态检测模型...</p>
+                    </div>
+                </div>
+
+                <div class="pressure-panel" id="pressure-panel" style="display: none;">
+                    <h4>✍️ 握笔压力</h4>
+                    <div class="pressure-display">
+                        <div class="pressure-bar">
+                            <div id="pressure-fill" class="pressure-fill"></div>
+                        </div>
+                        <span id="pressure-value">--</span>
+                    </div>
+                    <p id="pressure-feedback" class="pressure-feedback">未检测到触控笔</p>
+                </div>
+
+                <div class="status-panel">
+                    <div class="metric">
+                        <span class="label">脊柱倾斜</span>
+                        <span id="spine-value" class="value">--°</span>
+                        <span id="spine-status" class="status"></span>
+                    </div>
+                    <div class="metric">
+                        <span class="label">手腕角度</span>
+                        <span id="wrist-value" class="value">--°</span>
+                        <span id="wrist-status" class="status"></span>
+                    </div>
+                </div>
+
+                <div id="feedback-panel" class="feedback-panel">
+                    <h3>姿势分析</h3>
+                    <p id="feedback-text">请调整姿势，让摄像头捕捉到上半身</p>
+                </div>
+
+                <div class="controls">
+                    <button id="start-session-btn" class="action-btn start">
+                        ▶️ 开始练习
+                    </button>
+                    <button id="end-session-btn" class="action-btn end" style="display: none;">
+                        ⏹️ 结束练习
+                    </button>
+                    <button id="capture-btn" class="capture-btn" disabled>
+                        📸 拍照保存
+                    </button>
+                    <button id="save-portfolio-btn" class="capture-btn portfolio" style="display: none;">
+                        🎨 保存到作品集
+                    </button>
+                </div>
+
+                <div id="rest-reminder" class="rest-reminder" style="display: none;">
+                    <div class="rest-content">
+                        <h3>⏰ 休息提醒</h3>
+                        <p>您已经练习了45分钟，建议休息一下！</p>
+                        <div class="rest-actions">
+                            <button id="rest-now-btn" class="rest-btn">休息10分钟</button>
+                            <button id="continue-btn" class="continue-btn">继续练习</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="stats-page" class="page">
+                <div class="stats-header">
+                    <h2>📊 练习统计</h2>
+                </div>
+                
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <div class="summary-icon">⏱️</div>
+                        <div class="summary-info">
+                            <div class="summary-value" id="today-minutes">0</div>
+                            <div class="summary-label">今日练习(分钟)</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon">🎯</div>
+                        <div class="summary-info">
+                            <div class="summary-value" id="sessions-count">0</div>
+                            <div class="summary-label">练习次数</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon">✅</div>
+                        <div class="summary-info">
+                            <div class="summary-value" id="good-posture-percent">0%</div>
+                            <div class="summary-label">良好姿势占比</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="weekly-chart">
+                    <h3>📈 近7天练习趋势</h3>
+                    <div id="weekly-bars" class="weekly-bars"></div>
+                </div>
+
+                <div class="history-header">
+                    <h3>📝 历史记录</h3>
+                    <button id="refresh-history-btn" class="refresh-btn">🔄 刷新</button>
+                </div>
+                <div id="history-list" class="history-list">
+                    <p class="empty-message">暂无记录</p>
+                </div>
+            </section>
+
+            <section id="portfolio-page" class="page">
+                <div class="portfolio-header">
+                    <h2>🎨 书法作品集</h2>
+                    <button id="refresh-portfolio-btn" class="refresh-btn">🔄 刷新</button>
+                </div>
+                
+                <div id="portfolio-grid" class="portfolio-grid">
+                    <p class="empty-message">还没有作品，开始练习并保存您的第一幅书法吧！</p>
+                </div>
+
+                <div id="portfolio-modal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <h3>保存到作品集</h3>
+                        <input type="text" id="portfolio-title" placeholder="作品名称（如：楷书练习）">
+                        <textarea id="portfolio-description" placeholder="作品描述..."></textarea>
+                        <input type="text" id="portfolio-tags" placeholder="标签（用逗号分隔，如：楷书,基础练习）">
+                        <div class="modal-actions">
+                            <button id="cancel-portfolio-btn" class="cancel-btn">取消</button>
+                            <button id="confirm-portfolio-btn" class="confirm-btn">保存</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="profile-page" class="page">
+                <div class="profile-header">
+                    <div class="avatar">👤</div>
+                    <div class="profile-info">
+                        <h2 id="profile-name">用户</h2>
+                        <p id="profile-role">普通用户</p>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>⚙️ 练习设置</h3>
+                    
+                    <div class="setting-item">
+                        <label>每日目标（分钟）</label>
+                        <input type="number" id="daily-goal" value="30" min="10" max="120">
+                    </div>
+
+                    <div class="setting-item">
+                        <label>休息提醒间隔（分钟）</label>
+                        <input type="number" id="rest-interval" value="45" min="15" max="120">
+                    </div>
+
+                    <div class="setting-item checkbox">
+                        <label>亲子模式</label>
+                        <label class="switch">
+                            <input type="checkbox" id="parent-mode-toggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div id="parent-options" class="parent-options" style="display: none;">
+                        <div class="setting-item">
+                            <label>孩子姓名</label>
+                            <input type="text" id="child-name" placeholder="请输入孩子姓名">
+                        </div>
+                        <div class="setting-item">
+                            <label>每日练习目标（分钟）</label>
+                            <input type="number" id="child-daily-goal" value="30" min="10" max="120">
+                        </div>
+                    </div>
+
+                    <button id="save-settings-btn" class="save-settings-btn">💾 保存设置</button>
+                </div>
+
+                <div class="achievement-section">
+                    <h3>🏆 成就徽章</h3>
+                    <div class="badges">
+                        <div class="badge" id="badge-first">
+                            <div class="badge-icon">🎯</div>
+                            <span>初次练习</span>
+                        </div>
+                        <div class="badge locked" id="badge-week">
+                            <div class="badge-icon">📅</div>
+                            <span>坚持一周</span>
+                        </div>
+                        <div class="badge locked" id="badge-month">
+                            <div class="badge-icon">🌟</div>
+                            <span>月度之星</span>
+                        </div>
+                        <div class="badge locked" id="badge-perfect">
+                            <div class="badge-icon">💎</div>
+                            <span>完美姿势</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+    <script src="app.js"></script>
+</body>
+</html>
